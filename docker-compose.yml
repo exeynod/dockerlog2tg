@@ -1,0 +1,39 @@
+# dockerlog2tg — Telegram alert sidecar for ALL host containers.
+#
+# Standalone stack (not part of any project's compose). Brought up once
+# per host:
+#
+#     cd /home/exy/dockerlog2tg
+#     docker compose up -d --build
+#
+# Other projects opt in by adding labels to their service:
+#
+#     services:
+#       my-service:
+#         labels:
+#           monitoring.alerts: "true"
+#
+# Optional per-container overrides:
+#     monitoring.tg_chat_id   — different chat than default
+#     monitoring.match_regex  — custom error pattern
+
+services:
+  log-monitor:
+    build: .
+    container_name: dockerlog2tg
+    restart: unless-stopped
+    environment:
+      TG_BOT_TOKEN: ${TG_BOT_TOKEN}
+      TG_CHAT_ID: ${TG_CHAT_ID}
+      # Optional:
+      MATCH_REGEX: ${MATCH_REGEX:-}
+      DEDUP_WINDOW_S: ${DEDUP_WINDOW_S:-300}
+      NOTIFY_CRASHES: ${NOTIFY_CRASHES:-true}
+    volumes:
+      # Read-only socket — monitor only needs to read events + logs.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    # Add the host's docker group so the non-root `monitor` user inside
+    # the container can talk to docker.sock. The numeric gid is host-
+    # specific; this maps it through.
+    group_add:
+      - "${DOCKER_GID:-990}"

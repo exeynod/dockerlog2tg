@@ -1,0 +1,19 @@
+[project]
+name = "dockerlog2tg"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "docker==7.1.0",
+    "requests==2.32.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.4.2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-q --tb=short"
